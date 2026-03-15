@@ -5,8 +5,46 @@ import { App } from "./App"
 import { store } from "./app/store"
 import "./index.css"
 import { HeroUIProvider } from "@heroui/react"
+import { createBrowserRouter, RouterProvider } from "react-router-dom"
+import { ThemeProvider } from "./components/theme-provider"
+import { Auth } from "./app/pages/auth"
+import { Layout } from "./components/layout"
+import { Posts } from "./app/pages/posts"
+import { CurrentPost } from "./app/pages/current-post"
+import { UserProfile } from "./app/pages/use-profile"
+import { Followers } from "./app/pages/followers"
+import { Following } from "./app/pages/following"
 
 const container = document.getElementById("root")
+const router = createBrowserRouter([
+  { path: "/auth", element: <Auth /> },
+  {
+    path: "/",
+    element: <Layout />,
+    children: [
+      {
+        path: "",
+        element: <Posts />,
+      },
+      {
+        path: "posts/^id",
+        element: <CurrentPost />,
+      },
+      {
+        path: "users/:id",
+        element: <UserProfile />,
+      },
+      {
+        path: "followers",
+        element: <Followers />,
+      },
+      {
+        path: "following",
+        element: <Following />,
+      },
+    ],
+  },
+])
 
 if (container) {
   const root = createRoot(container)
@@ -15,7 +53,9 @@ if (container) {
     <StrictMode>
       <Provider store={store}>
         <HeroUIProvider>
-          <App />
+          <ThemeProvider>
+            <RouterProvider router={router} />
+          </ThemeProvider>
         </HeroUIProvider>
       </Provider>
     </StrictMode>,
