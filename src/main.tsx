@@ -1,7 +1,6 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { Provider } from "react-redux"
-import { App } from "./App"
 import { store } from "./app/store"
 import "./index.css"
 import { HeroUIProvider } from "@heroui/react"
@@ -14,6 +13,7 @@ import { CurrentPost } from "./app/pages/current-post"
 import { UserProfile } from "./app/pages/use-profile"
 import { Followers } from "./app/pages/followers"
 import { Following } from "./app/pages/following"
+import { AuthGuard } from "./features/user/authGuard"
 
 const container = document.getElementById("root")
 const router = createBrowserRouter([
@@ -54,7 +54,9 @@ if (container) {
       <Provider store={store}>
         <HeroUIProvider>
           <ThemeProvider>
-            <RouterProvider router={router} />
+            <AuthGuard>
+              <RouterProvider router={router} />
+            </AuthGuard>
           </ThemeProvider>
         </HeroUIProvider>
       </Provider>
