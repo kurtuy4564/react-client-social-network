@@ -90,7 +90,12 @@ export const Card: React.FC<Props> = ({
         ? await unlikePost(id).unwrap()
         : await trigerGetPostById(id).unwrap()
 
-      await trigerGetPostById(id).unwrap()
+      if (cardFor === "current-post") {
+        await trigerGetPostById(id).unwrap()
+      }
+      if (cardFor === "post") {
+        await triggerGetAllPost().unwrap() 
+      }
     } catch (error) {
       if (hasErrorField(error)) {
         setError(error.data.error)

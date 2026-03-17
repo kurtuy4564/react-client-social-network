@@ -1,24 +1,28 @@
 import { Button, Card, Image, useDisclosure } from "@heroui/react"
 import { useDispatch, useSelector } from "react-redux"
 import { useParams } from "react-router-dom"
-import { resetUser, selectCurrent } from "../../../features/user/userSlice"
+import { resetUser, selectCurrent } from "../../features/user/userSlice"
 import {
   useGetUserByIdQuery,
   useLazyCurrentQuery,
   useLazyGetUserByIdQuery,
-} from "../../services/userApi"
+} from "../../app/services/userApi"
 import {
   useFollowUserMutation,
   useUnfollowUserMutation,
-} from "../../services/followApi"
+} from "../../app/services/followApi"
 import { useEffect } from "react"
-import { GoBack } from "../../../components/go-back"
-import { BASE_URL } from "../../../constants"
+import { GoBack } from "../go-back"
+import { BASE_URL } from "../../constants"
 import {
   MdOutlinePersonAddAlt1,
   MdOutlinePersonAddDisabled,
 } from "react-icons/md"
 import { CiEdit } from "react-icons/ci"
+import { ProfileInfo } from "../profile-info"
+import { formatToClientDate } from "../../utils/format-to-client-date"
+import { CountInfo } from "../count-info"
+import { EditProfile } from "../edit-profile"
 
 export const UserProfile = () => {
   const { id } = useParams<{ id: string }>()
@@ -38,6 +42,33 @@ export const UserProfile = () => {
     },
     [],
   )
+
+  const handleFollow = async () => {
+    try {
+      if (id) {
+        data?.isFollowing
+          ? await unfollowUser(id).unwrap()
+          : await followUser(id).unwrap()
+
+        await triggerGetUserByIdQuery(id)
+        await triggerCurrentQuery()
+      }
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  const handleClose = async () => {
+    try {
+      if (id) {
+        await triggerGetUserByIdQuery(id)
+        await triggerCurrentQuery()
+        onClose()
+      }
+    } catch (error) {
+      console.error(error)
+    }
+  }
 
   if (!data) {
     return null
@@ -62,6 +93,7 @@ export const UserProfile = () => {
                 color={data.isFollowing ? "default" : "primary"}
                 variant="flat"
                 className="gap-2"
+                onClick={handleFollow}
                 endContent={
                   data.isFollowing ? (
                     <MdOutlinePersonAddDisabled />
@@ -73,16 +105,28 @@ export const UserProfile = () => {
                 {data.isFollowing ? "Отписаться" : "Подписаться"}
               </Button>
             ) : (
-              <Button endContent={<CiEdit />}>
+              <Button endContent={<CiEdit />} onClick={() => onOpen()}>
                 Редактировать
               </Button>
             )}
           </div>
         </Card>
         <Card className="flex flex-col space-y-4 p-5 flex-1">
-              
+          <ProfileInfo title="Почта" info={data.email} />
+          <ProfileInfo title="Местоположение" info={data.location} />
+          <ProfileInfo
+            title="Дата рожедения"
+            info={formatToClientDate(data.dateOfBirth)}
+          />
+          <ProfileInfo title="Обо мне" info={data.bio} />
+
+          <div className="flex gap-2">
+            <CountInfo title="Подписчики" count={data.followers.length} />
+            <CountInfo title="Подписки" count={data.following.length} />
+          </div>
         </Card>
       </div>
+      <EditProfile isOpen={isOpen} onClose={handleClose} user={data} />
     </>
   )
 }
